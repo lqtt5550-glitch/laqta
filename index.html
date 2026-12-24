@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لقطة — منصة ألعاب الجمعات</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f1629;
+      --surface-2: #16203a;
+      --line: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 85% -10%, rgba(124, 58, 237, 0.22), transparent 60%),
+        radial-gradient(700px 380px at 10% 15%, rgba(14, 165, 233, 0.16), transparent 60%),
+        var(--bg);
+    }
+
+    .app { max-width: 920px; margin: 0 auto; padding: 18px 16px 56px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; border-radius: 18px;
+      background: rgba(15, 22, 41, 0.85); border: 1px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+      font-size: 1.3rem; background: linear-gradient(135deg, #6d28d9, #0284c7);
+    }
+    .brand-title { font-weight: 800; font-size: 1.15rem; line-height: 1.1; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .btn {
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+      padding: 10px 14px; border-radius: 12px; font-family: inherit; font-weight: 700;
+      font-size: 0.88rem; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    .banner {
+      margin-top: 18px; padding: 26px 22px; border-radius: 24px;
+      background: linear-gradient(135deg, #3b1d7a 0%, #1d2b64 55%, #0f172a 100%);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .banner-text { max-width: 490px; }
+    .tag {
+      display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: rgba(255, 255, 255, 0.14); color: #f5f3ff; margin-bottom: 10px;
+    }
+    .banner h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 4vw, 2.15rem); }
+    .banner p { margin: 0 0 18px; color: #ddd6fe; line-height: 1.6; }
+    .banner-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px; border-radius: 14px; background: #fff; color: #0f172a;
+      font-weight: 800; text-decoration: none;
+    }
+    .banner-art {
+      width: 118px; height: 118px; border-radius: 28px; display: grid; place-items: center;
+      font-size: 3.4rem; background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .section-head {
+      margin-top: 24px; margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .section-head h2 { margin: 0; font-size: 1.25rem; }
+    .pill-count {
+      padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: var(--surface-2); border: 1px solid var(--line); color: var(--muted);
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+    .game-card {
+      position: relative; padding: 20px; border-radius: 22px;
+      border: 1px solid var(--line); text-decoration: none; color: inherit;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      overflow: hidden; transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .game-card.featured { grid-column: 1 / -1; padding: 24px 22px; }
+    .game-card.ready:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.35); }
+    .game-card.locked { opacity: 0.85; cursor: default; }
+
+    .theme-top10 { background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(15, 23, 42, 0.95)); }
+    .theme-buzz  { background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(15, 23, 42, 0.95)); }
+    .theme-duel  { background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.95)); }
+    .theme-vault { background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.95)); }
+
+    .game-meta { display: flex; flex-direction: column; gap: 6px; }
+    .game-badge {
+      align-self: flex-start; font-size: 0.75rem; font-weight: 800; padding: 3px 10px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #f8fafc;
+    }
+    .game-title { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    .game-desc { margin: 0; color: #cbd5e1; font-size: 0.9rem; line-height: 1.5; }
+    .game-icon {
+      width: 66px; height: 66px; border-radius: 20px; display: grid; place-items: center;
+      font-size: 2rem; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    footer { margin-top: 34px; text-align: center; color: var(--muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">📸</div>
+        <div>
+          <div class="brand-title">لقطة</div>
+          <div class="brand-sub">ألعاب جمعات سريعة</div>
+        </div>
+      </div>
+      <button class="btn" type="button" id="randomBtn">🎲 اختر لي</button>
+    </header>
+
+    <section class="banner">
+      <div class="banner-text">
+        <span class="tag">ألعاب للجمعات</span>
+        <h1>لقطة. اختبر سرعة فريقك.</h1>
+        <p>ابدأ الجولة الأولى من توب 10 مباشرة، وباقي الألعاب تنزل تباعاً في نفس المنصة.</p>
+        <a class="banner-cta" href="./top10.html" data-game="توب 10">ابدأ اللعب ←</a>
+      </div>
+      <div class="banner-art">🏆</div>
+    </section>
+
+    <div class="section-head">
+      <h2>اختر تحديك</h2>
+      <span class="pill-count" id="lastPlayed">4 ألعاب</span>
+    </div>
+
+    <main class="grid">
+      <a class="game-card featured ready theme-top10" href="./top10.html" data-game="توب 10">
+        <div class="game-meta">
+          <span class="game-badge">جاهز الآن • 2+ فرق</span>
+          <h3 class="game-title">توب 10</h3>
+          <p class="game-desc">خمّن أعلى 10 إجابات، راقب الأخطاء، واكسب نقاط الجولة.</p>
+        </div>
+        <div class="game-icon">🏆</div>
+      </a>
+
+      <div class="game-card locked theme-buzz">
+        <div class="game-meta">
+          <span class="game-badge">قريباً</span>
+          <h3 class="game-title">الباز السريع</h3>
+          <p class="game-desc">أسئلة سرعة ومباغتة بين فريقين.</p>
+        </div>
+        <div class="game-icon">⚡</div>
+      </div>
+
+      <div class="game-card locked theme-duel">
+        <div class="game-meta">
+          <span class="game-badge">قريباً</span>
+          <h3 class="game-title">مواجهة مباشرة</h3>
+          <p class="game-desc">تحدي ثنائي لحسم بطل الجلسة.</p>
+        </div>
+        <div class="game-icon">🎯</div>
+      </div>
+
+      <div class="game-card locked theme-vault">
+        <div class="game-meta">
+          <span class="game-badge">قريباً</span>
+          <h3 class="game-title">الخزنة</h3>
+          <p class="game-desc">أرقام ومفاتيح لقلب النتيجة.</p>
+        </div>
+        <div class="game-icon">🔐</div>
+      </div>
+    </main>
+
+    <footer>لقطة • جمعتك أحلى</footer>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = "laqta_last_game";
+      function remember(name) {
+        try { localStorage.setItem(KEY, name); } catch (_) {}
+      }
+      try {
+        const last = localStorage.getItem(KEY);
+        if (last) document.getElementById("lastPlayed").textContent = "آخر لعبة: " + last;
+      } catch (_) {}
+
+      document.querySelectorAll("[data-game]").forEach(el => {
+        el.addEventListener("click", () => remember(el.dataset.game));
+      });
+
+      document.getElementById("randomBtn").addEventListener("click", () => {
+        remember("توب 10");
+        window.location.href = "./top10.html";
+      });
+    })();
+  </script>
+</body>
+</html>
