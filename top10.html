@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>توب 10 — لقطة</title>
+  <style>
+    body{margin:0;font-family:system-ui,sans-serif;background:#070b14;color:#f8fafc}
+    .wrap{max-width:720px;margin:auto;padding:14px}
+    .box{background:#0f1629;border:1px solid #24324d;border-radius:16px;padding:16px;margin-bottom:12px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+    button,input{font-family:inherit;border-radius:10px;border:1px solid #334155;padding:10px 12px;font-size:15px}
+    button{background:#16203a;color:#fff;cursor:pointer;font-weight:700}
+    button.active{background:#0284c7;border-color:#38bdf8}
+    .primary{background:#6d28d9;border:0;width:100%;padding:13px;margin-top:8px}
+    input{background:#070b14;color:#fff;width:100%;margin-bottom:8px}
+    .teams{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .team{background:#0f1629;border:2px solid #24324d;border-radius:12px;padding:10px;cursor:pointer}
+    .team.active{border-color:#38bdf8}
+    .ans{display:flex;justify-content:space-between;background:#0f1629;border:1px solid #24324d;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+    .ans.open{border-color:#34d399;background:#0b241d}
+    .hide{display:none}
+    .msg{text-align:center;font-weight:700;margin-top:8px;min-height:22px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="box" style="display:flex;justify-content:space-between;align-items:center">
+    <a href="./index.html" style="color:#38bdf8;text-decoration:none;font-weight:700">الرئيسية</a>
+    <b>توب 10</b>
+    <button id="toSetupBtn" class="hide" type="button">الإعدادات</button>
+  </div>
+
+  <div id="setup" class="box">
+    <h2 style="margin:0 0 10px">إعدادات الجولة</h2>
+    <div>عدد الفرق</div>
+    <div class="row" id="countRow">
+      <button type="button" data-v="2" class="active">فريقين</button>
+      <button type="button" data-v="3">3 فرق</button>
+      <button type="button" data-v="4">4 فرق</button>
+    </div>
+
+    <div>أسماء الفرق</div>
+    <input id="t0" value="الفريق 1" />
+    <input id="t1" value="الفريق 2" />
+    <input id="t2" value="الفريق 3" class="hide" />
+    <input id="t3" value="الفريق 4" class="hide" />
+
+    <div>مدة الدور</div>
+    <div class="row" id="turnRow">
+      <button type="button" data-v="30" class="active">30 ث</button>
+      <button type="button" data-v="45">45 ث</button>
+      <button type="button" data-v="60">60 ث</button>
+    </div>
+
+    <div>مدة الجولة</div>
+    <div class="row" id="roundRow">
+      <button type="button" data-v="5" class="active">5 د</button>
+      <button type="button" data-v="10">10 د</button>
+      <button type="button" data-v="15">15 د</button>
+    </div>
+
+    <button id="startBtn" class="primary" type="button">ابدأ اللعب</button>
+  </div>
+
+  <div id="game" class="hide">
+    <div id="teamsBox" class="teams"></div>
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;font-size:14px;color:#94a3b8">
+        <span id="qNum">1/2</span>
+        <span id="turnTimer">30s</span>
+        <span id="roundTimer">05:00</span>
+      </div>
+      <h3 id="qText" style="margin:10px 0"></h3>
+      <form id="form" style="display:flex;gap:8px">
+        <input id="ansInput" placeholder="اكتب إجابتك..." style="margin:0" />
+        <button type="submit" style="background:#0284c7;border:0">إرسال</button>
+      </form>
+      <div id="msg" class="msg"></div>
+    </div>
+    <div id="ansList"></div>
+    <div class="row">
+      <button id="switchBtn" type="button">تبديل الدور</button>
+      <button id="revealBtn" type="button">كشف الكل</button>
+      <button id="nextBtn" type="button">السؤال التالي</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QS=[
+  {q:"أشهر 10 أكلات في الجمعات",a:[["بيتزا",10],["برجر",9],["شاورما",8],["بروستد",7],["بطاطس",6],["معجنات",5],["كبسة",4],["مكرونة",3],["ورق عنب",2],["فشار",1]]},
+  {q:"أكثر 10 أشياء تنساها قبل تطلع",a:[["المفاتيح",10],["الجوال",9],["المحفظة",8],["الشاحن",7],["السماعات",6],["النظارة",5],["العطر",4],["البطاقة",3],["الجاكيت",2],["الماء",1]]}
+];
+let count=2,turnSec=30,roundMin=5,teams=[],turn=0,qi=0,open=[],tLeft=30,rLeft=300,tId=null,rId=null;
+
+function pickChips(id,cb){
+  document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active"); cb(+b.dataset.v);
+  });
+}
+pickChips("countRow",v=>{count=v;[0,1,2,3].forEach(i=>document.getElementById("t"+i).classList.toggle("hide",i>=v));});
+pickChips("turnRow",v=>turnSec=v);
+pickChips("roundRow",v=>roundMin=v);
+
+const norm=s=>s.trim().toLowerCase().replace(/^ال/,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
+const fmt=s=>String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")+":"+String(Math.max(0,s)%60).padStart(2,"0");
+
+function startTurnTimer(){
+  clearInterval(tId); tLeft=turnSec;
+  document.getElementById("turnTimer").textContent=tLeft+"s";
+  tId=setInterval(()=>{tLeft--;document.getElementById("turnTimer").textContent=Math.max(0,tLeft)+"s";if(tLeft<=0)switchTurn("انتهى الوقت");},1000);
+}
+function startRoundTimer(){
+  clearInterval(rId); rLeft=roundMin*60;
+  document.getElementById("roundTimer").textContent=fmt(rLeft);
+  rId=setInterval(()=>{rLeft--;document.getElementById("roundTimer").textContent=fmt(rLeft);if(rLeft<=0){clearInterval(tId);clearInterval(rId);document.getElementById("msg").textContent="انتهى وقت الجولة";}},1000);
+}
+function switchTurn(reason){
+  turn=(turn+1)%teams.length;
+  document.getElementById("msg").textContent=(reason?reason+" - ":"")+"الدور: "+teams[turn].name;
+  render(); startTurnTimer();
+}
+function loadQ(){open=QS[qi].a.map(()=>false);document.getElementById("msg").textContent="";render();startTurnTimer();}
+function render(){
+  const tb=document.getElementById("teamsBox"); tb.innerHTML="";
+  teams.forEach((t,i)=>{
+    const d=document.createElement("div"); d.className="team"+(i===turn?" active":"");
+    d.innerHTML="<b>"+t.name+"</b><div style='font-size:22px;color:#fbbf24'>"+t.score+"</div>";
+    d.onclick=()=>{turn=i;render();startTurnTimer();}; tb.appendChild(d);
+  });
+  const cur=QS[qi];
+  document.getElementById("qNum").textContent=(qi+1)+"/"+QS.length;
+  document.getElementById("qText").textContent=cur.q;
+  const al=document.getElementById("ansList"); al.innerHTML="";
+  cur.a.forEach(([txt,pts],i)=>{
+    const r=document.createElement("div"); r.className="ans"+(open[i]?" open":"");
+    r.innerHTML="<span>"+(i+1)+". "+(open[i]?txt:"اضغط للكشف")+"</span><b>"+(open[i]?"+"+pts:"")+"</b>";
+    r.onclick=()=>{if(!open[i]){open[i]=true;teams[turn].score+=pts;startTurnTimer();render();}}; al.appendChild(r);
+  });
+}
+document.getElementById("startBtn").onclick=()=>{
+  teams=[]; for(let i=0;i<count;i++) teams.push({name:document.getElementById("t"+i).value.trim()||("فريق "+(i+1)),score:0});
+  turn=0; qi=0;
+  document.getElementById("setup").classList.add("hide");
+  document.getElementById("game").classList.remove("hide");
+  document.getElementById("toSetupBtn").classList.remove("hide");
+  loadQ(); startRoundTimer();
+};
+document.getElementById("toSetupBtn").onclick=()=>{
+  clearInterval(tId); clearInterval(rId);
+  document.getElementById("game").classList.add("hide");
+  document.getElementById("toSetupBtn").classList.add("hide");
+  document.getElementById("setup").classList.remove("hide");
+};
+document.getElementById("form").onsubmit=e=>{
+  e.preventDefault(); const inp=document.getElementById("ansInput"); const val=inp.value.trim(); if(!val)return;
+  const n=norm(val), cur=QS[qi];
+  const idx=cur.a.findIndex(([t],i)=>!open[i]&&(norm(t)===n||norm(t).includes(n)));
+  if(idx!==-1){open[idx]=true;teams[turn].score+=cur.a[idx][1];document.getElementById("msg").textContent="+"+cur.a[idx][1]+" - "+teams[turn].name;startTurnTimer();render();}
+  else switchTurn("خطأ");
+  inp.value=""; inp.focus();
+};
+document.getElementById("switchBtn").onclick=()=>switchTurn("تبديل");
+document.getElementById("revealBtn").onclick=()=>{open=QS[qi].a.map(()=>true);clearInterval(tId);render();};
+document.getElementById("nextBtn").onclick=()=>{qi=(qi+1)%QS.length;loadQ();};
+</script>
+</body>
+</html>
